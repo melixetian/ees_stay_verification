@@ -6,12 +6,13 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from playwright.async_api import BrowserContext, Locator, Page, Playwright, async_playwright
+from playwright.async_api import BrowserContext
 from playwright.async_api import Error as PlaywrightError
+from playwright.async_api import Locator, Page, Playwright
 from playwright.async_api import TimeoutError as PlaywrightTimeoutError
+from playwright.async_api import async_playwright
 
 from config import AppConfig
-
 
 EES_PAGE_URL = "https://travel-europe.europa.eu/en/ees/check-how-long-you-can-stay"
 STAY_VERIFICATION_API_PATH = "/api/tcn/stay-verification"
@@ -21,19 +22,6 @@ DEFAULT_DEBUG_DIR = Path("debug")
 FORM_TIMEOUT_MS = 90_000
 CAPTCHA_TIMEOUT_MS = 30 * 60_000
 API_TIMEOUT_MS = 120_000
-
-DOCUMENT_TYPE_LABELS = {
-    "P": "Passport",
-    "PASSPORT": "Passport",
-}
-
-COUNTRY_LABELS = {
-    "ITA": "Italy",
-    "ITALY": "Italy",
-    "RUS": "Russia",
-    "RUSSIA": "Russia",
-    "RUSSIAN FEDERATION": "Russia",
-}
 
 
 class BrowserAutomationError(Exception):
@@ -102,14 +90,26 @@ class BrowserSession:
 
     async def fill_form(self, config: AppConfig) -> None:
         try:
-            await self._run_fill_step("document type", self._select_value("document type", "documentType", config.document_type))
-            await self._run_fill_step("passport number", self._fill_passport_number(config.passport_number))
+            await self._run_fill_step(
+                "document type",
+                self._select_value("document type", "documentType", config.document_type),
+            )
+            await self._run_fill_step(
+                "passport number",
+                self._fill_passport_number(config.passport_number),
+            )
             await self._run_fill_step(
                 "issuing country",
                 self._select_value("issuing country", "issuingCountry", config.issuing_country),
             )
-            await self._run_fill_step("entry date", self._fill_date_by_name("travel.entryDate", config.entry_date))
-            await self._run_fill_step("exit date", self._fill_date_by_name("travel.exitDate", config.exit_date))
+            await self._run_fill_step(
+                "entry date",
+                self._fill_date_by_name("travel.entryDate", config.entry_date),
+            )
+            await self._run_fill_step(
+                "exit date",
+                self._fill_date_by_name("travel.exitDate", config.exit_date),
+            )
             await self._run_fill_step(
                 "member state",
                 self._select_value("member state", "memberStateOfEntry", config.member_state),
@@ -148,9 +148,8 @@ class BrowserSession:
             raise BrowserAutomationError(f"Browser was closed or became unavailable: {exc}") from exc
 
     async def submit_and_wait_for_response(self) -> dict[str, Any]:
-        submit_button = (
-            self._submit_button or self.page.locator("[data-testid='verification-form-submit']").first
-        )
+        submit_locator = self.page.locator("[data-testid='verification-form-submit']").first
+        submit_button = self._submit_button or submit_locator
 
         try:
             async with self.page.expect_response(
