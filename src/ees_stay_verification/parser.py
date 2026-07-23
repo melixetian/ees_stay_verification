@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from models import VerificationResponse
+from .models import VerificationResponse
 
 
 def parse_verification_response(payload: dict[str, Any]) -> VerificationResponse:

@@ -1,0 +1,16 @@
+[project]
+name = "ees-stay-verification"
+version = "0.1.0"
+description = "Manual-CAPTCHA EU EES stay verification automation."
+requires-python = ">=3.12"
+dependencies = [
+  "playwright==1.61.0",
+  "pydantic==2.13.4",
+  "rich==15.0.0",
+]
+
+[project.scripts]
+ees-stay-verification = "ees_stay_verification.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -12,7 +12,7 @@ from playwright.async_api import Locator, Page, Playwright
 from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 from playwright.async_api import async_playwright
 
-from config import AppConfig
+from .config import AppConfig
 
 EES_PAGE_URL = "https://travel-europe.europa.eu/en/ees/check-how-long-you-can-stay"
 STAY_VERIFICATION_API_PATH = "/api/tcn/stay-verification"

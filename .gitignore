@@ -9,11 +9,18 @@ __pycache__/
 .mypy_cache/
 
 # Logs
-.log
+*.log
 
-# Config files
+# Local config and runtime data
+configs/*.json
+!configs/example.json
 config.json
 history.json
-
-# User data
+history/
 user_data/
+debug/
+
+# Build artifacts
+*.egg-info/
+build/
+dist/
