@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, timezone
-from parser import remaining_days_on_entry, remaining_days_on_exit, verification_status_value
 from pathlib import Path
 from typing import Any
 
-from models import VerificationResponse
+from .models import VerificationResponse
+from .parser import remaining_days_on_entry, remaining_days_on_exit, verification_status_value
 
 DEFAULT_HISTORY_PATH = Path("history.json")
 
@@ -49,6 +49,7 @@ def append_history(
         }
     )
 
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return previous_status, current_status, previous_status is not None and previous_status != current_status
 
