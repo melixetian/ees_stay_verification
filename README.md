@@ -81,22 +81,38 @@ PYTHONPATH=src python -m ees_stay_verification --config configs/ann.json --histo
 
 ## Запуск через Docker
 
-Соберите образ:
+Для удобства добавлен `Makefile`. Соберите образ:
+
+```bash
+make build
+```
+
+Запустите дефолтный профиль (`configs/config.json`):
+
+```bash
+make run
+```
+
+Запустите конкретного пользователя (`configs/ann.json`):
+
+```bash
+make run ann
+```
+
+То же самое можно выполнить напрямую через Docker Compose:
 
 ```bash
 docker compose build
-```
-
-Запустите дефолтный профиль:
-
-```bash
-docker compose run --rm ees-stay-verification
-```
-
-Запустите конкретного пользователя:
-
-```bash
 docker compose run --rm ees-stay-verification ees-stay-verification --ann
 ```
 
 Контейнер монтирует локальные папки `configs/`, `history/`, `user_data/` и `debug/`, поэтому конфиги, история и браузерный профиль сохраняются между запусками.
+
+## Полезные команды
+
+```bash
+make help       # показать доступные команды
+make check      # compileall + ruff
+make local-run  # локальный запуск без Docker
+make clean      # удалить Python cache
+```
