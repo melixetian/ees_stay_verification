@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import os
 import re
+import sys
 from collections.abc import Awaitable
 from datetime import date
 from pathlib import Path
@@ -13,6 +15,9 @@ from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 from playwright.async_api import async_playwright
 
 from .config import AppConfig
+
+if getattr(sys, "frozen", False):
+    os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", "0")
 
 EES_PAGE_URL = "https://travel-europe.europa.eu/en/ees/check-how-long-you-can-stay"
 STAY_VERIFICATION_API_PATH = "/api/tcn/stay-verification"
@@ -34,10 +39,12 @@ class BrowserSession:
         user_data_dir: Path = DEFAULT_USER_DATA_DIR,
         headless: bool = False,
         captcha_timeout_ms: int = CAPTCHA_TIMEOUT_MS,
+        debug_dir: Path = DEFAULT_DEBUG_DIR,
     ) -> None:
         self.user_data_dir = user_data_dir
         self.headless = headless
         self.captcha_timeout_ms = captcha_timeout_ms
+        self.debug_dir = debug_dir
         self._playwright: Playwright | None = None
         self._context: BrowserContext | None = None
         self._page: Page | None = None
@@ -171,7 +178,8 @@ class BrowserSession:
             await self.save_debug_artifacts()
             raise BrowserAutomationError(f"Network or browser error while reading API response: {exc}") from exc
 
-    async def save_debug_artifacts(self, debug_dir: Path = DEFAULT_DEBUG_DIR) -> None:
+    async def save_debug_artifacts(self, debug_dir: Path | None = None) -> None:
+        debug_dir = debug_dir or self.debug_dir
         debug_dir.mkdir(parents=True, exist_ok=True)
         try:
             await self.page.screenshot(path=str(debug_dir / "last_error.png"), full_page=True)

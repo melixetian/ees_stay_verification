@@ -1,46 +1,52 @@
-# ees_stay_verification
+# EES Stay Verification
 
-Небольшая Python-утилита для проверки готовности результата EU EES Stay Verification на официальном сайте:
+Графическое приложение для проверки допустимого срока пребывания через официальный сервис EU EES:
 
 https://travel-europe.europa.eu/ees/check-how-long-you-can-stay
 
-Программа открывает Chromium через Playwright, заполняет форму из JSON-конфига, ждёт ручного решения CAPTCHA, отправляет форму, показывает результат в консоли и сохраняет полный ответ API в историю.
+Приложение хранит несколько пользователей, заполняет форму в Chromium, ждёт ручного решения CAPTCHA, отправляет форму и показывает результат в отдельном окне. CAPTCHA не обходится и не автоматизируется.
 
-> CAPTCHA не обходится и не автоматизируется: её нужно решить вручную в открывшемся браузере.
+## Запуск приложения
 
-## Структура проекта
+Для разработки:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+make install
+make gui
+```
+
+При использовании `direnv` достаточно один раз разрешить `.envrc`:
+
+```bash
+direnv allow
+make install
+make gui
+```
+
+После запуска:
+
+1. Выберите сохранённого пользователя или нажмите «Новый пользователь».
+2. Проверьте паспортные данные и даты поездки.
+3. Нажмите «Начать проверку».
+4. Решите CAPTCHA в открывшемся Chromium.
+5. Вернитесь в приложение: результат появится автоматически.
+
+Существующие пользовательские файлы `configs/*.json` импортируются один раз при первом запуске. Служебные `configs/config.json` и `configs/example.json` игнорируются; уже созданные в GUI профили не перезаписываются.
+
+Каждый пользователь хранится в отдельном JSON-файле:
 
 ```text
-configs/                    # локальные JSON-конфиги пользователей
-  example.json              # пример конфига, хранится в git
-src/ees_stay_verification/  # код приложения
-history/                    # история проверок, не хранится в git
-user_data/                  # persistent profile Chromium, не хранится в git
-debug/                      # скриншот/HTML последней ошибки, не хранится в git
-Dockerfile
-docker-compose.yml
-requirements.txt
+configs/ann.json
+configs/narek.json
 ```
 
-## Конфигурация
-
-Скопируйте пример и заполните своими данными:
-
-```bash
-cp configs/example.json configs/config.json
-```
-
-Для нескольких пользователей создайте отдельные файлы:
-
-```bash
-cp configs/example.json configs/ann.json
-cp configs/example.json configs/narek.json
-```
-
-Формат конфига:
+Имя файла является постоянным внутренним идентификатором: только строчные латинские буквы, цифры и дефисы. Отображаемое имя хранится внутри конфига и может быть произвольным:
 
 ```json
 {
+  "name": "Анна",
   "document_type": "P",
   "passport_number": "123456789",
   "issuing_country": "RUS",
@@ -50,69 +56,51 @@ cp configs/example.json configs/narek.json
 }
 ```
 
-Личные конфиги не хранятся в репозитории: в git остаётся только `configs/example.json`.
+При создании пользователя slug формируется автоматически: `Анна` превращается в `anna`, при коллизии используются `anna-2`, `anna-3`. Одинаковые отображаемые имена запрещены без учёта регистра.
 
-## Запуск локально
+## Данные пользователей
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m playwright install chromium
-PYTHONPATH=src python -m ees_stay_verification
-```
+Профили, история и данные Chromium хранятся в системной папке приложения:
 
-По умолчанию используется `configs/config.json`.
+- macOS: `~/Library/Application Support/EES Stay Verification`
+- Windows: `%LOCALAPPDATA%\EES Stay Verification`
+- Linux: `~/.local/share/EES Stay Verification`
 
-### Выбор пользователя
+Расположение можно переопределить переменной `EES_STAY_VERIFICATION_DATA_DIR`.
 
-Короткий флаг профиля выбирает файл `configs/<name>.json`, отдельную историю и отдельный браузерный профиль:
+Паспортные данные сохраняются локально в отдельных файлах `configs/*.json` без шифрования. Никакая база данных не используется. Не передавайте эти файлы другим людям и используйте учётную запись компьютера с паролем.
+
+## Сборка запускаемого приложения
 
 ```bash
-PYTHONPATH=src python -m ees_stay_verification --ann
-PYTHONPATH=src python -m ees_stay_verification --narek
+make build-app
 ```
 
-Можно явно указать пути:
+Команда устанавливает инструменты сборки, добавляет Chromium внутрь приложения и создаёт:
 
-```bash
-PYTHONPATH=src python -m ees_stay_verification --config configs/ann.json --history history/ann_history.json --profile user_data/ann
-```
+- macOS: `dist/EES Stay Verification.app`
+- Windows: каталог `dist/EES Stay Verification/` с запускаемым `.exe`
+- Linux: каталог `dist/EES Stay Verification/` с запускаемым файлом
 
-## Запуск через Docker
+Сборка выполняется отдельно для каждой операционной системы. Получившееся приложение не требует Python или запуска из терминала, но из-за встроенного Chromium занимает много места.
 
-Для удобства добавлен `Makefile`. Соберите образ:
+## Запуск через терминал
 
-```bash
-make build
-```
-
-Запустите дефолтный профиль (`configs/config.json`):
+Старый CLI остаётся доступен:
 
 ```bash
 make run
-```
-
-Запустите конкретного пользователя (`configs/ann.json`):
-
-```bash
 make run ann
 ```
 
-То же самое можно выполнить напрямую через Docker Compose:
+Он использует конфиги из `configs/` и сохраняет историю в `history/`.
+
+## Команды разработки
 
 ```bash
-docker compose build
-docker compose run --rm ees-stay-verification ees-stay-verification --ann
-```
-
-Контейнер монтирует локальные папки `configs/`, `history/`, `user_data/` и `debug/`, поэтому конфиги, история и браузерный профиль сохраняются между запусками.
-
-## Полезные команды
-
-```bash
-make help       # показать доступные команды
-make check      # compileall + ruff
-make local-run  # локальный запуск без Docker
-make clean      # удалить Python cache
+make gui        # открыть графическое приложение
+make test       # запустить автоматические тесты
+make check      # тесты, compileall и ruff
+make build-app  # собрать самостоятельное приложение
+make clean      # удалить кэши и результаты сборки
 ```
