@@ -12,5 +12,5 @@ dependencies = [
 [project.scripts]
 ees-stay-verification = "ees_stay_verification.__main__:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["ees_stay_verification"]

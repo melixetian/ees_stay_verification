@@ -1,5 +1,6 @@
 # Environment variables
 .env
+.venv/
 
 # Python cache
 *.pyc
@@ -24,3 +25,7 @@ debug/
 *.egg-info/
 build/
 dist/
+
+# IDEs
+.vscode/
+.idea/

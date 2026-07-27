@@ -13,12 +13,10 @@ https://travel-europe.europa.eu/ees/check-how-long-you-can-stay
 ```text
 configs/                    # локальные JSON-конфиги пользователей
   example.json              # пример конфига, хранится в git
-src/ees_stay_verification/  # код приложения
+ees_stay_verification/      # код приложения
 history/                    # история проверок, не хранится в git
 user_data/                  # persistent profile Chromium, не хранится в git
 debug/                      # скриншот/HTML последней ошибки, не хранится в git
-Dockerfile
-docker-compose.yml
 requirements.txt
 ```
 
@@ -57,62 +55,42 @@ cp configs/example.json configs/narek.json
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m playwright install chromium
-PYTHONPATH=src python -m ees_stay_verification
+make install
+make run
 ```
 
 По умолчанию используется `configs/config.json`.
+
+Если используете `direnv`, можно не выполнять `source .venv/bin/activate` вручную:
+
+```bash
+direnv allow
+make install
+make run
+```
 
 ### Выбор пользователя
 
 Короткий флаг профиля выбирает файл `configs/<name>.json`, отдельную историю и отдельный браузерный профиль:
 
 ```bash
-PYTHONPATH=src python -m ees_stay_verification --ann
-PYTHONPATH=src python -m ees_stay_verification --narek
+make run ann
+make run narek
 ```
 
 Можно явно указать пути:
 
 ```bash
-PYTHONPATH=src python -m ees_stay_verification --config configs/ann.json --history history/ann_history.json --profile user_data/ann
+python -m ees_stay_verification --config configs/ann.json --history history/ann_history.json --profile user_data/ann
 ```
-
-## Запуск через Docker
-
-Для удобства добавлен `Makefile`. Соберите образ:
-
-```bash
-make build
-```
-
-Запустите дефолтный профиль (`configs/config.json`):
-
-```bash
-make run
-```
-
-Запустите конкретного пользователя (`configs/ann.json`):
-
-```bash
-make run ann
-```
-
-То же самое можно выполнить напрямую через Docker Compose:
-
-```bash
-docker compose build
-docker compose run --rm ees-stay-verification ees-stay-verification --ann
-```
-
-Контейнер монтирует локальные папки `configs/`, `history/`, `user_data/` и `debug/`, поэтому конфиги, история и браузерный профиль сохраняются между запусками.
 
 ## Полезные команды
 
 ```bash
 make help       # показать доступные команды
+make install    # установить зависимости и Chromium для Playwright
+make run        # локальный запуск с configs/config.json
+make run ann    # локальный запуск с configs/ann.json
 make check      # compileall + ruff
-make local-run  # локальный запуск без Docker
 make clean      # удалить Python cache
 ```

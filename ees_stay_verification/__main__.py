@@ -21,6 +21,9 @@ def _profile_paths(profile_name: str) -> tuple[Path, Path, Path]:
 
 def _extract_profile_flag(argv: list[str] | None = None) -> tuple[str, list[str] | None]:
     effective_argv = sys.argv[1:] if argv is None else argv
+    if "-h" in effective_argv or "--help" in effective_argv:
+        return "config", argv
+
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--config", type=Path)
     parser.add_argument("--history", type=Path)
