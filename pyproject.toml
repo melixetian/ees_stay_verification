@@ -4,13 +4,21 @@ version = "0.1.0"
 description = "Manual-CAPTCHA EU EES stay verification automation."
 requires-python = ">=3.12"
 dependencies = [
+  "platformdirs>=4.3,<5",
   "playwright==1.61.0",
+  "pycountry>=24.6",
   "pydantic==2.13.4",
+  "PySide6>=6.8,<7",
   "rich==15.0.0",
+  "Unidecode>=1.3,<2",
 ]
 
 [project.scripts]
 ees-stay-verification = "ees_stay_verification.__main__:main"
+ees-stay-verification-gui = "ees_stay_verification.gui:main"
+
+[project.optional-dependencies]
+build = ["pyinstaller>=6.11,<7"]
 
 [tool.setuptools]
 packages = ["ees_stay_verification"]

@@ -25,7 +25,11 @@ debug/
 *.egg-info/
 build/
 dist/
+*.spec
 
 # IDEs
 .vscode/
 .idea/
+
+# macOS
+.DS_Store
